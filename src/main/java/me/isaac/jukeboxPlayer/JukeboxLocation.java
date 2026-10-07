@@ -30,4 +30,10 @@ public class JukeboxLocation {
         return box.isPlaying();
     }
 
+    public void stopPlaying() {
+        if (!(location.getBlock().getState() instanceof Jukebox box))
+            return;
+        box.stopPlaying();
+    }
+
 }

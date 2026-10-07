@@ -24,6 +24,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public final class JukeboxPlayer extends JavaPlugin implements Listener {
 
+    private boolean paused = false;
+
     Set<JukeboxLocation> jukeboxLocations = new HashSet<>();
 
     final DiscMaterial[] discs = new DiscMaterial[] {
@@ -110,6 +112,9 @@ public final class JukeboxPlayer extends JavaPlugin implements Listener {
         if (args.length > 0) {
             if (args[0].equalsIgnoreCase("skip")) {
                 disc = discs[ThreadLocalRandom.current().nextInt(discs.length)];
+            } else if (args[0].equalsIgnoreCase("pause")) {
+                paused = !paused;
+                player.sendMessage("Paused: " + paused);
             } else {
                 try {
                     disc = getDiscMaterial(Material.valueOf(args[0]));
@@ -141,6 +146,8 @@ public final class JukeboxPlayer extends JavaPlugin implements Listener {
 
             if ("skip".contains(args[0].toLowerCase()))
                 list.add("skip");
+            if ("pause".contains(args[0].toLowerCase()))
+                list.add("pause");
 
             for (DiscMaterial material : discs) {
                 if (material.disc.name().toLowerCase().contains(args[0].toLowerCase()))
@@ -183,7 +190,12 @@ public final class JukeboxPlayer extends JavaPlugin implements Listener {
         new BukkitRunnable() {
             @Override
             public void run() {
-                lastPlayedDisc += 5;
+                if (paused) {
+                    for (JukeboxLocation box : jukeboxLocations)
+                        box.stopPlaying();
+                    return;
+                }
+                lastPlayedDisc += period;
 
                 if (lastPlayedDisc >= 20 * 60 * 6) {
                     disc = discs[ThreadLocalRandom.current().nextInt(discs.length)];
@@ -234,7 +246,8 @@ public final class JukeboxPlayer extends JavaPlugin implements Listener {
         return yaml;
     }
 
-    record DiscMaterial(Material disc, long ticks) {
+    // ticks is time between particle spawns
+    public record DiscMaterial(Material disc, long ticks) {
 
     }
 
