@@ -41,13 +41,29 @@ public final class JukeboxPlayer extends JavaPlugin implements Listener {
             new DiscMaterial(Material.MUSIC_DISC_STRAD, 10),
             new DiscMaterial(Material.MUSIC_DISC_CREATOR_MUSIC_BOX, 12),
             new DiscMaterial(Material.MUSIC_DISC_WAIT, 5)
+    },
+    extraDiscs = new DiscMaterial[] {
+            new DiscMaterial(Material.MUSIC_DISC_5, 20),
+            new DiscMaterial(Material.MUSIC_DISC_11, 20),
+            new DiscMaterial(Material.MUSIC_DISC_13, 20),
+            new DiscMaterial(Material.MUSIC_DISC_CAT, 20),
+            new DiscMaterial(Material.MUSIC_DISC_LAVA_CHICKEN, 20),
+            new DiscMaterial(Material.MUSIC_DISC_MALL, 20),
+            new DiscMaterial(Material.MUSIC_DISC_PIGSTEP, 20),
+            new DiscMaterial(Material.MUSIC_DISC_PRECIPICE, 20),
+            new DiscMaterial(Material.MUSIC_DISC_WARD, 20)
     };
+
+    List<DiscMaterial> allDiscs = new ArrayList<>();
 
     private File file;
     private YamlConfiguration yaml;
 
     @Override
     public void onEnable() {
+        allDiscs.addAll(List.of(discs));
+        allDiscs.addAll(List.of(extraDiscs));
+
         file = new File(getDataFolder() + File.separator + "locations.yml");
 
         if (!file.exists()) {
@@ -97,7 +113,7 @@ public final class JukeboxPlayer extends JavaPlugin implements Listener {
 
     @Nullable
     public DiscMaterial getDiscMaterial(Material material) {
-        for (DiscMaterial discMaterial : discs) {
+        for (DiscMaterial discMaterial : allDiscs) {
             if (discMaterial.disc.equals(material))
                 return discMaterial;
         }
@@ -149,9 +165,8 @@ public final class JukeboxPlayer extends JavaPlugin implements Listener {
             if ("pause".contains(args[0].toLowerCase()))
                 list.add("pause");
 
-            for (DiscMaterial material : discs) {
-                if (material.disc.name().toLowerCase().contains(args[0].toLowerCase()))
-                    list.add(material.disc.name());
+            for (DiscMaterial disc : allDiscs) {
+                list.add(disc.disc.toString());
             }
 
         }
@@ -192,7 +207,7 @@ public final class JukeboxPlayer extends JavaPlugin implements Listener {
             public void run() {
                 if (paused) {
                     for (JukeboxLocation box : jukeboxLocations)
-                        box.stopPlaying();
+                        box.playDisc(null);
                     return;
                 }
                 lastPlayedDisc += period;
@@ -203,7 +218,7 @@ public final class JukeboxPlayer extends JavaPlugin implements Listener {
                 }
 
                 lastRunParticle += period;
-                if (lastRunParticle >= disc.ticks) {
+                if (disc != null && lastRunParticle >= disc.ticks) {
                     playParticle();
                     lastRunParticle = 0;
                 }
