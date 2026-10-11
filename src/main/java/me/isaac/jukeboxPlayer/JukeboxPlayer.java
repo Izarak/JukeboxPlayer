@@ -43,13 +43,13 @@ public final class JukeboxPlayer extends JavaPlugin implements Listener {
             new DiscMaterial(Material.MUSIC_DISC_WAIT, 5)
     },
     extraDiscs = new DiscMaterial[] {
-            new DiscMaterial(Material.MUSIC_DISC_5, 20),
-            new DiscMaterial(Material.MUSIC_DISC_11, 20),
+            new DiscMaterial(Material.MUSIC_DISC_5, 30),
+            new DiscMaterial(Material.MUSIC_DISC_11, 35),
             new DiscMaterial(Material.MUSIC_DISC_13, 20),
             new DiscMaterial(Material.MUSIC_DISC_CAT, 20),
-            new DiscMaterial(Material.MUSIC_DISC_LAVA_CHICKEN, 20),
+            new DiscMaterial(Material.MUSIC_DISC_LAVA_CHICKEN, 8),
             new DiscMaterial(Material.MUSIC_DISC_MALL, 20),
-            new DiscMaterial(Material.MUSIC_DISC_PIGSTEP, 20),
+            new DiscMaterial(Material.MUSIC_DISC_PIGSTEP, 10),
             new DiscMaterial(Material.MUSIC_DISC_PRECIPICE, 20),
             new DiscMaterial(Material.MUSIC_DISC_WARD, 20)
     };
@@ -166,7 +166,8 @@ public final class JukeboxPlayer extends JavaPlugin implements Listener {
                 list.add("pause");
 
             for (DiscMaterial disc : allDiscs) {
-                list.add(disc.disc.toString());
+                if (disc.disc.toString().toLowerCase().contains(args[0].toLowerCase()))
+                    list.add(disc.disc.toString());
             }
 
         }
@@ -205,7 +206,7 @@ public final class JukeboxPlayer extends JavaPlugin implements Listener {
         new BukkitRunnable() {
             @Override
             public void run() {
-                if (paused) {
+                if (paused || Bukkit.getOnlinePlayers().isEmpty()) {
                     for (JukeboxLocation box : jukeboxLocations)
                         box.playDisc(null);
                     return;
