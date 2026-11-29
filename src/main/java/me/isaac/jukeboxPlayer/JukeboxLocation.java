@@ -17,11 +17,14 @@ public class JukeboxLocation {
     }
 
     public boolean playDisc(Material disc) {
-        for (Entity entity : location.getWorld().getNearbyEntities(location, 16, 16, 16)) {
-            if (!(entity instanceof Player player))
-                continue;
-            player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 20 * 60 * 10, 0));
+        if (disc != null) {
+            for (Entity entity : location.getWorld().getNearbyEntities(location, 16, 16, 16)) {
+                if (!(entity instanceof Player player))
+                    continue;
+                player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 20 * 60 * 10, 0));
+            }
         }
+
         if (!(location.getBlock().getState() instanceof Jukebox box))
             return false;
         box.setPlaying(disc);
