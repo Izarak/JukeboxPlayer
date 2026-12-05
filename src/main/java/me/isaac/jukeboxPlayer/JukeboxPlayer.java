@@ -204,13 +204,25 @@ public final class JukeboxPlayer extends JavaPlugin implements Listener {
 
         final int period = 2;
         new BukkitRunnable() {
+            private boolean wasStopped = false;
+
             @Override
             public void run() {
                 if (paused || Bukkit.getOnlinePlayers().isEmpty()) {
-                    for (JukeboxLocation box : jukeboxLocations)
-                        box.playDisc(null);
+                    if (!wasStopped) {
+                        for (JukeboxLocation box : jukeboxLocations) {
+                            box.playDisc(null);
+                        }
+                        wasStopped = true;
+                    }
                     return;
                 }
+
+                if (wasStopped) {
+                    playDisc(disc);
+                    wasStopped = false;
+                }
+
                 lastPlayedDisc += period;
 
                 if (lastPlayedDisc >= 20 * 60 * 6) {
@@ -229,6 +241,7 @@ public final class JukeboxPlayer extends JavaPlugin implements Listener {
 
     }
 
+
     public void playDisc(DiscMaterial disc) {
         for (int i = 0; i < jukeboxLocations.size(); i++) {
             JukeboxLocation jbl = jukeboxLocations.toArray(new JukeboxLocation[]{})[i];
@@ -241,13 +254,15 @@ public final class JukeboxPlayer extends JavaPlugin implements Listener {
 
     public void playParticle() {
         for (JukeboxLocation jukeboxLocation : jukeboxLocations) {
-            if (!jukeboxLocation.isPlaying())
-                continue;
-            if (jukeboxLocation.getLocation().getWorld() == null)
-                return;
-            jukeboxLocation.getLocation().getWorld().spawnParticle(Particle.NOTE, jukeboxLocation.getLocation().clone().add(.5, 1, .5), 7, .75, .3, .75);
+            Location loc = jukeboxLocation.getLocation();
+            World world = loc.getWorld();
+            if (world == null) continue;
+            if (!world.isChunkLoaded(loc.getBlockX() >> 4, loc.getBlockZ() >> 4)) continue;
+            if (!jukeboxLocation.isPlaying()) continue;
+            world.spawnParticle(Particle.NOTE, jukeboxLocation.getParticleLocation(), 7, 0.75, 0.3, 0.75);
         }
     }
+
 
     public Set<JukeboxLocation> getJukeboxLocations() {
         return jukeboxLocations;
